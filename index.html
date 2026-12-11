@@ -283,7 +283,7 @@ function clean(s){ let o=s; for(const w of BAD) o=o.split(w).join("♡".repeat(w
 function withTimeout(p, ms){ return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]); }
 async function loadEntries(){
   if(EXHIBITION.guestbookUrl){
-    try{ const u = EXHIBITION.guestbookUrl; const r = await withTimeout(fetch(u + (u.includes("?") ? "&" : "?") + "ex=" + encodeURIComponent(window.EX_ID)), 10000); entries = await r.json(); if(!Array.isArray(entries)) entries = []; }
+    try{ const u = EXHIBITION.guestbookUrl; const r = await withTimeout(fetch(u + (u.includes("?") ? "&" : "?") + "ex=" + encodeURIComponent(window.EX_ID) + "&t=" + Date.now(), {cache:"no-store"}), 10000); entries = await r.json(); if(!Array.isArray(entries)) entries = []; }
     catch(e){ $("gbCount").textContent = "방명록을 불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요."; return; }
   } else {
     try{ entries = JSON.parse(localStorage.getItem(LS)||"[]"); }catch(e){ entries = entries||[]; }

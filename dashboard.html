@@ -289,7 +289,7 @@ async function connect(){
 
 /* ---------- 전시회 목록 ---------- */
 async function loadCounts(){ gbCounts = {}; const u = index.site.guestbookUrl; if(!u) return;
-  try{ const r = await fetch(u + (u.includes("?") ? "&" : "?") + "count=1"); const j = await r.json(); if(j && typeof j === "object" && !Array.isArray(j)) gbCounts = j; }catch(e){} }
+  try{ const r = await fetch(u + (u.includes("?") ? "&" : "?") + "count=1&t=" + Date.now(), {cache:"no-store"}); const j = await r.json(); if(j && typeof j === "object" && !Array.isArray(j)) gbCounts = j; }catch(e){} }
 function showList(){
   view("vList"); $("sTitle").value = index.site.title || ""; $("sGb").value = index.site.guestbookUrl || "";
   const sb = siteBase(); $("siteLink").hidden = !sb; if(sb) $("siteLink").href = sb;
@@ -333,7 +333,7 @@ function openEditor(ex){
   view("vEdit"); renderWorks(); loadGb();
 }
 async function loadGb(){ const u = index.site.guestbookUrl; $("gbBox").hidden = !u || !saved; if(!u || !saved) return; $("gbList").innerHTML = `<p class="empty">불러오는 중…</p>`;
-  try{ const r = await fetch(u + (u.includes("?") ? "&" : "?") + "ex=" + encodeURIComponent(cur.id)); const list = await r.json();
+  try{ const r = await fetch(u + (u.includes("?") ? "&" : "?") + "ex=" + encodeURIComponent(cur.id) + "&t=" + Date.now(), {cache:"no-store"}); const list = await r.json();
     $("gbList").innerHTML = Array.isArray(list) && list.length ? list.slice(0,30).map(g => `<div><b>${esc(g.name)}</b> <span class="small">· ${esc((cur.works.find(w=>w.id===g.work)||{}).title || "전시회 전체")}</span><br>${esc(g.msg)}</div>`).join("") : `<p class="empty">아직 방명록 글이 없어요.</p>`;
   }catch(e){ $("gbList").innerHTML = `<p class="empty">방명록을 불러오지 못했어요.</p>`; } }
 const mainKey = w => w.type === "music" ? "audio" : "game";

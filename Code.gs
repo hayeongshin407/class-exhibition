@@ -1,14 +1,16 @@
 /**
  * 디지털 전시관 방명록 저장용 코드 (구글 Apps Script)
- * 구글 스프레드시트 → 확장 프로그램 → Apps Script 에 이 내용을 통째로 붙여 넣으세요.
+ * 지금 배포된 Apps Script 프로젝트 '전시관 방명록'과 같은 코드예요.
  *
  * 모든 전시회의 방명록이 '방명록' 시트 한 곳에 쌓이고, B열(전시회)로 구분됩니다.
  * 글 숨기기: G열(숨김)에 아무 글자나 적으면 전시관에서 사라집니다.
  */
 const SHEET_NAME = '방명록';
+// 방명록이 저장될 스프레드시트 ('전시관 방명록')
+const SPREADSHEET_ID = '1nPauRnmLqqp8k9Cec_do1zjBnglOzjqi5J0nh3aWiLA';
 
 function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
