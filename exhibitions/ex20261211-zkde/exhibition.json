@@ -1,0 +1,24 @@
+{
+  "id": "ex20261211-zkde",
+  "title": "2026학년도 통합이룸반 작품전시회",
+  "className": "2학년 특수학급",
+  "date": "2026-12-18",
+  "subtitle": "2026학년도 2학기동안 활동하면서 만든 작품들을 전시하고 서로의 감상평과 소감을 나눠봅시다.",
+  "status": "hidden",
+  "seq": 1,
+  "works": [
+    {
+      "id": "m1",
+      "type": "music",
+      "title": "부캉아행복하게 지내",
+      "makers": "정소율",
+      "desc": "부캉이에 대한 마음을 표현한 노래",
+      "audio": "exhibitions/ex20261211-zkde/music/m1-1794879041181-w6aqrb.mp3",
+      "color": "#4f7cff",
+      "files": [
+        "exhibitions/ex20261211-zkde/music/m1-1794879041181-w6aqrb.mp3"
+      ]
+    }
+  ],
+  "updatedAt": 1796972556230
+}

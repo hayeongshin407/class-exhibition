@@ -14,6 +14,17 @@
       "game": 2,
       "cover": "exhibitions/sample/music/m1-spring-rain.jpg",
       "updatedAt": 1795670980812
+    },
+    {
+      "id": "ex20261211-zkde",
+      "title": "2026학년도 통합이룸반 작품전시회",
+      "className": "2학년 특수학급",
+      "date": "2026-12-18",
+      "status": "hidden",
+      "music": 1,
+      "game": 0,
+      "cover": null,
+      "updatedAt": 1796972556230
     }
   ]
 }
