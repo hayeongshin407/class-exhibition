@@ -99,7 +99,7 @@ dialog::backdrop{background:rgba(15,12,30,.7)}
   <!-- 1. 연결 설정 -->
   <section class="box" id="vSetup" hidden>
     <div class="sh"><h2>GitHub 연결 (처음 한 번)</h2></div>
-    <p style="margin-top:0">대시보드는 전시관이 저장된 <b>GitHub 저장소</b>에 작품 파일을 바로 올려요. 올리면 Vercel이 1~2분 뒤 사이트에 자동으로 반영해요.</p>
+    <p style="margin-top:0">대시보드는 전시관이 저장된 <b>GitHub 저장소</b>에 작품 파일을 바로 올려요. 올리면 GitHub Pages가 1~2분 뒤 사이트에 자동으로 반영해요.</p>
     <details style="margin-bottom:14px"><summary><b>토큰(열쇠) 만드는 방법</b></summary>
       <ol class="steps">
         <li>GitHub에 로그인한 뒤 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">새 토큰 만들기 페이지</a>를 열어요. (프로필 사진 → Settings → Developer settings → Personal access tokens → Fine-grained tokens)</li>
@@ -114,7 +114,7 @@ dialog::backdrop{background:rgba(15,12,30,.7)}
       <label>GitHub 아이디 (저장소 주인)<input type="text" id="cOwner" autocomplete="off" placeholder="예: myschool-teacher"></label>
       <label>저장소 이름<input type="text" id="cRepo" autocomplete="off" placeholder="예: class-exhibition"></label>
       <label>브랜치 <span class="small">(모르면 비워 두세요)</span><input type="text" id="cBranch" autocomplete="off" placeholder="main"></label>
-      <label>전시관 사이트 주소<input type="url" id="cSite" autocomplete="off" placeholder="https://class-exhibition.vercel.app"></label>
+      <label>전시관 사이트 주소<input type="url" id="cSite" autocomplete="off" placeholder="https://hayeongshin407.github.io/class-exhibition/"></label>
     </div>
     <label style="margin-top:12px">토큰<input type="password" id="cToken" autocomplete="off" placeholder="github_pat_..."></label>
     <p class="small">토큰은 <b>이 컴퓨터의 이 브라우저에만</b> 저장되고, 사이트나 저장소에는 올라가지 않아요. 여러 사람이 쓰는 컴퓨터라면 작업 후 <b>연결 해제</b>를 눌러 주세요.</p>
