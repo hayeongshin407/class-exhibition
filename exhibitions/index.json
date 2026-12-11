@@ -1,0 +1,19 @@
+{
+  "site": {
+    "title": "우리반 디지털 전시관",
+    "guestbookUrl": ""
+  },
+  "exhibitions": [
+    {
+      "id": "sample",
+      "title": "예시 전시회: 소리와 놀이",
+      "className": "예시 반",
+      "date": "2026-11-26",
+      "status": "public",
+      "music": 2,
+      "game": 2,
+      "cover": "exhibitions/sample/music/m1-spring-rain.jpg",
+      "updatedAt": 1795670980812
+    }
+  ]
+}

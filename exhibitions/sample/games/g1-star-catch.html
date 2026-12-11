@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>별똥별 잡기</title></head>
+<body style="margin:0;background:#1d1b3a;overflow:hidden;font-family:sans-serif;touch-action:none"><canvas id=c></canvas><div id=s style="position:fixed;top:8px;left:12px;color:#fff;font-size:18px"></div><script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;function r(){W=c.width=innerWidth;H=c.height=innerHeight}r();onresize=r;
+let bx=W/2,st=[],sc=0,ms=0,t=0,ov=false;const k={};
+onpointermove=e=>bx=e.clientX;onpointerdown=e=>{bx=e.clientX;if(ov){sc=0;ms=0;st=[];ov=false}};onkeydown=e=>{k[e.key]=1;if(ov&&e.key==' '){sc=0;ms=0;st=[];ov=false}};onkeyup=e=>k[e.key]=0;
+function L(){t++;if(k.ArrowLeft)bx-=8;if(k.ArrowRight)bx+=8;bx=Math.max(40,Math.min(W-40,bx));x.fillStyle='#1d1b3a';x.fillRect(0,0,W,H);
+if(!ov&&t%Math.max(14,40-sc)==0)st.push({x:20+Math.random()*(W-40),y:-10,v:2+Math.random()*2+sc/15});
+for(const s of st){if(!ov)s.y+=s.v;x.fillStyle='#ffd23f';x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?5:12;x.lineTo(s.x+Math.cos(a)*q,s.y+Math.sin(a)*q)}x.fill();
+if(s.y>H-50&&s.y<H-20&&Math.abs(s.x-bx)<45){s.h=1;sc++}else if(s.y>H){s.h=1;ms++}}
+st=st.filter(s=>!s.h);if(ms>=5)ov=true;x.fillStyle='#e8553d';x.fillRect(bx-40,H-36,80,18);
+document.getElementById('s').textContent='점수 '+sc+'   놓친 별 '+ms+'/5';
+if(ov){x.fillStyle='#fff';x.font='22px sans-serif';x.textAlign='center';x.fillText('끝! 점수 '+sc+' · 누르면 다시 시작',W/2,H/2)}requestAnimationFrame(L)}L();
+</script></body></html>

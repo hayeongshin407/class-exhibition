@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>전시회 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="lib/qrcode.js"></script>
+<style>
+:root{color-scheme:light;--ink:#1d1b2f;--soft:#5d5a70;--line:#e4dfd6;--panel:#f6f3ee;--red:#e8553d;--sun:#ffd23f;--music:#6a5a8c;--game:#d63fb3;--ok:#1f7a4d;--bad:#b3361f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15}
+a{color:inherit}
+header.top{background:var(--red);color:#fff}
+header.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px max(4vw,16px)}
+header.top h1{font-size:26px;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 12px;font-size:14px}
+.chip i{width:9px;height:9px;border-radius:50%;background:#ffd23f;display:inline-block}
+.chip.on i{background:#7dff6a}
+main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 120px;display:grid;gap:24px}
+section.box{background:var(--panel);border-radius:16px;padding:20px}
+.sh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sh h2{font-size:28px;margin-right:auto}
+label{display:grid;gap:4px;font-weight:500;font-size:14px}
+input[type=text],input[type=password],input[type=date],input[type=url],textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+input[type=color]{width:46px;height:42px;border:2px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.danger{background:#fff;color:var(--bad);border:2px solid #f3b3a6}
+.small{font-size:13px;color:var(--soft)}
+.warn{color:var(--bad);font-size:13px}.okt{color:var(--ok);font-size:14px;font-weight:500}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+ol.steps{margin:6px 0 0;padding-left:22px}ol.steps li{margin:4px 0}
+/* 전시회 카드 */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.ex{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--line)}
+.ex .cv{aspect-ratio:16/8;background:#2b2830 center/cover no-repeat;position:relative}
+.badge{position:absolute;left:10px;top:10px;border-radius:99px;padding:2px 10px;font-size:13px;color:#fff;background:rgba(0,0,0,.55)}
+.badge.pub{background:var(--ok)}
+.ex .mt{padding:14px 16px 16px;display:grid;gap:8px}
+.ex h3{font-size:23px}
+.ex .acts{display:flex;flex-wrap:wrap;gap:6px}
+.ex .acts .btn,.ex .acts button{padding:7px 14px;min-height:40px;font-size:14px}
+.newex{border:2px dashed #d8d1c5;background:transparent;color:var(--ink);border-radius:16px;min-height:220px;font-family:Jua,sans-serif;font-size:24px;font-weight:400}
+/* 작품 카드 */
+.tag{display:inline-block;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;margin-right:6px}
+.card{background:#fff;border-radius:14px;padding:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;margin-bottom:14px;border:2px solid transparent}
+.card.bad{border-color:#f3b3a6}
+@media(max-width:640px){.card{grid-template-columns:minmax(0,1fr)}}
+.thumb{width:110px;height:110px;border-radius:10px;background:#2b2830 center/cover no-repeat;display:grid;place-items:center;color:#fff;font-size:12px;text-align:center;padding:6px;overflow-wrap:anywhere}
+.fields{display:grid;gap:10px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.file{border:2px dashed var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;background:#fdfcfa}
+.file input[type=file]{font-size:14px;max-width:100%}
+.cur{font-size:13px;color:var(--soft);overflow-wrap:anywhere}.cur b{color:var(--ink)}
+.tools{display:flex;gap:6px;margin-left:auto}
+.tools button{padding:6px 12px;min-height:36px;font-weight:500}
+.empty{color:var(--soft);padding:8px 0}
+.sticky{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--line);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;z-index:5}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.seg label{display:flex;align-items:center;gap:6px;padding:8px 14px;cursor:pointer;font-size:15px}
+.seg input{accent-color:var(--red)}
+.gbl{display:grid;gap:8px;max-height:280px;overflow:auto}
+.gbl div{background:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+/* 진행 중 표시 */
+.busy{position:fixed;inset:0;background:rgba(20,18,40,.6);display:grid;place-items:center;z-index:50}
+.busy .in{background:#fff;border-radius:18px;padding:24px;width:min(420px,90vw);display:grid;gap:12px;text-align:center}
+.bar{height:12px;background:var(--panel);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(15,12,30,.7)}
+.qrin{display:grid;gap:14px;padding:24px;text-align:center;justify-items:center}
+.qrin h2{font-size:30px}
+#qrBox svg{width:min(320px,70vw);height:auto;display:block}
+.qrin input{text-align:center}
+#qrCard:fullscreen{background:#fff;display:grid;place-items:center;align-content:center}
+#qrCard:fullscreen #qrBox svg{width:min(70vh,80vw)}
+#qrCard:fullscreen h2{font-size:56px}
+@media print{body *{visibility:hidden}#qrCard,#qrCard *{visibility:visible}#qrCard{position:fixed;inset:0}.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>전시회 대시보드</h1>
+  <span class="chip" id="conn"><i></i><span id="connText">연결 안 됨</span></span>
+  <button class="ghost" id="toSetup" style="min-height:38px;padding:6px 14px">연결 설정</button>
+</div></header>
+
+<main>
+  <!-- 1. 연결 설정 -->
+  <section class="box" id="vSetup" hidden>
+    <div class="sh"><h2>GitHub 연결 (처음 한 번)</h2></div>
+    <p style="margin-top:0">대시보드는 전시관이 저장된 <b>GitHub 저장소</b>에 작품 파일을 바로 올려요. 올리면 Vercel이 1~2분 뒤 사이트에 자동으로 반영해요.</p>
+    <details style="margin-bottom:14px"><summary><b>토큰(열쇠) 만드는 방법</b></summary>
+      <ol class="steps">
+        <li>GitHub에 로그인한 뒤 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">새 토큰 만들기 페이지</a>를 열어요. (프로필 사진 → Settings → Developer settings → Personal access tokens → Fine-grained tokens)</li>
+        <li><b>Token name</b>: <code>전시관 대시보드</code>처럼 아무 이름이나 적어요. <b>Expiration</b>(만료일)은 학기 끝날 때쯤으로 정해요.</li>
+        <li><b>Repository access</b>: <b>Only select repositories</b>를 고르고 전시관 저장소 <b>하나만</b> 선택해요.</li>
+        <li><b>Permissions → Repository permissions → Contents</b>를 <b>Read and write</b>로 바꿔요. 다른 권한은 건드리지 않아요.</li>
+        <li><b>Generate token</b>을 누르고, 나온 토큰(<code>github_pat_…</code>)을 복사해서 아래 칸에 붙여 넣어요. 토큰은 이때 한 번만 보여요.</li>
+      </ol>
+      <p class="small">GitHub 화면의 메뉴 이름은 바뀔 수 있어요.</p>
+    </details>
+    <div class="grid2">
+      <label>GitHub 아이디 (저장소 주인)<input type="text" id="cOwner" autocomplete="off" placeholder="예: myschool-teacher"></label>
+      <label>저장소 이름<input type="text" id="cRepo" autocomplete="off" placeholder="예: class-exhibition"></label>
+      <label>브랜치 <span class="small">(모르면 비워 두세요)</span><input type="text" id="cBranch" autocomplete="off" placeholder="main"></label>
+      <label>전시관 사이트 주소<input type="url" id="cSite" autocomplete="off" placeholder="https://class-exhibition.vercel.app"></label>
+    </div>
+    <label style="margin-top:12px">토큰<input type="password" id="cToken" autocomplete="off" placeholder="github_pat_..."></label>
+    <p class="small">토큰은 <b>이 컴퓨터의 이 브라우저에만</b> 저장되고, 사이트나 저장소에는 올라가지 않아요. 여러 사람이 쓰는 컴퓨터라면 작업 후 <b>연결 해제</b>를 눌러 주세요.</p>
+    <div class="row"><button id="cSave">연결하기</button><button class="danger" id="cForget">연결 해제 (토큰 지우기)</button><span id="cMsg"></span></div>
+  </section>
+
+  <!-- 2. 전시회 목록 -->
+  <div id="vList" hidden>
+    <section class="box" style="margin-bottom:24px">
+      <div class="sh"><h2>전시회 목록</h2><a class="btn ghost" id="siteLink" target="_blank" rel="noopener">사이트 열기 ↗</a></div>
+      <div class="exgrid" id="exGrid"></div>
+    </section>
+    <section class="box">
+      <div class="sh"><h2>사이트 설정</h2></div>
+      <div class="grid2">
+        <label>사이트 이름 (첫 화면 제목)<input type="text" id="sTitle" maxlength="40"></label>
+        <label>방명록 주소 (구글 Apps Script 웹 앱, 없으면 비워 두기)<input type="url" id="sGb" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="sSave">사이트 설정 저장하고 게시</button><span class="small">모든 전시회가 이 방명록 하나를 같이 쓰고, 전시회별로 나뉘어 저장돼요.</span></div>
+    </section>
+  </div>
+
+  <!-- 3. 전시회 편집 -->
+  <div id="vEdit" hidden>
+    <div class="row" style="margin-bottom:14px"><button class="ghost" id="backBtn">← 전시회 목록</button><h2 id="eHead" style="font-size:30px;margin-left:6px"></h2></div>
+    <section class="box" style="margin-bottom:24px">
+      <div class="sh"><h2>전시회 정보</h2><span class="small" id="eId"></span></div>
+      <div class="grid2">
+        <label>전시회 이름 *<input type="text" id="eTitle" maxlength="40" placeholder="예: 3학년 2반 소리 만들기 전시회"></label>
+        <label>수업 / 반<input type="text" id="eClass" maxlength="40" placeholder="예: 3학년 2반 음악"></label>
+        <label>날짜<input type="date" id="eDate"></label>
+        <div><div style="font-weight:500;font-size:14px;margin-bottom:4px">공개 상태</div>
+          <div class="seg"><label><input type="radio" name="eStatus" value="public"> 공개</label><label><input type="radio" name="eStatus" value="hidden"> 비공개 (준비 중)</label></div></div>
+      </div>
+      <label style="margin-top:12px">소개 문구<input type="text" id="eSub" maxlength="100" placeholder="친구들이 만든 음악과 게임을 감상하고 방명록을 남겨 주세요."></label>
+    </section>
+    <section class="box" style="margin-bottom:24px">
+      <div class="sh"><h2><span class="tag" style="background:var(--music)">음악실</span>음악 작품</h2><button class="ghost" id="addMusic">+ 음악 작품 추가</button></div>
+      <div id="musicList"></div>
+    </section>
+    <section class="box" style="margin-bottom:24px">
+      <div class="sh"><h2><span class="tag" style="background:var(--game)">오락실</span>게임 작품</h2><button class="ghost" id="addGame">+ 게임 작품 추가</button></div>
+      <p class="small" style="margin-top:0">게임이 html 파일 하나면 <b>html 파일</b>을, 그림·소리 파일이 함께 있는 게임이면 <b>게임 폴더</b>를 골라 주세요. 폴더 안의 <code>index.html</code>이 실행돼요.</p>
+      <div id="gameList"></div>
+    </section>
+    <section class="box" id="gbBox" hidden>
+      <div class="sh"><h2>이 전시회의 방명록</h2><span class="small">글을 숨기려면 구글 스프레드시트에서 G열(숨김)에 아무 글자나 적어요.</span></div>
+      <div class="gbl" id="gbList"></div>
+    </section>
+    <section class="box" style="margin-top:24px">
+      <div class="sh"><h2>전시회 삭제</h2></div>
+      <p class="small" style="margin-top:0">전시회와 올린 작품 파일이 사이트에서 모두 지워져요. 방명록 글은 스프레드시트에 남아요.</p>
+      <button class="danger" id="delEx">이 전시회 삭제</button>
+    </section>
+  </div>
+</main>
+
+<div class="sticky" id="editBar" hidden>
+  <span id="status" class="small"></span>
+  <button class="ghost" id="qrBtn2">링크 · QR</button>
+  <button id="pubBtn">저장하고 게시</button>
+</div>
+
+<div class="busy" id="busy" hidden><div class="in"><h3 id="busyT" style="font-size:24px">게시하는 중…</h3><div class="bar"><i id="busyBar"></i></div><div class="small" id="busyM"></div></div></div>
+
+<dialog id="qrDlg"><div class="qrin" id="qrCard">
+  <h2 id="qrTitle"></h2>
+  <div id="qrBox"></div>
+  <input type="text" id="qrUrl" readonly aria-label="전시회 주소">
+  <div class="small" id="qrNote"></div>
+  <div class="row noprint" style="justify-content:center"><button class="ghost" id="qrCopy">주소 복사</button><button class="ghost" id="qrFull">TV에 크게</button><button class="ghost" id="qrPrint">인쇄</button><a class="btn ghost" id="qrOpen" target="_blank" rel="noopener">열기 ↗</a><button id="qrClose">닫기</button></div>
+</div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PALETTE = ["#4f7cff","#22a06b","#8a4fff","#f08c00","#e8553d","#0aa6b8","#d63fb3","#7a5c3e"];
+const CFG_KEY = "exh-dash-cfg";
+let API = "https://api.github.com";
+try{ API = localStorage.getItem("exh-dash-api") || API; }catch(e){}
+let cfg = {owner:"", repo:"", branch:"", token:"", site:""};
+try{ cfg = Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY)||"{}")); }catch(e){}
+let index = null;      // exhibitions/index.json
+let cur = null;        // 편집 중인 전시회
+let saved = null;      // 마지막으로 게시된 전시회 (지울 파일 계산용)
+let pending = {};      // 작품별 새로 고른 파일
+let dirty = false, gbCounts = {};
+
+/* ---------- GitHub 통신 ---------- */
+const repoP = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+async function gh(path, opts = {}){
+  let r;
+  try{ r = await fetch(API + path, {...opts, cache:"no-store", headers:{Authorization:"Bearer " + cfg.token, Accept:"application/vnd.github+json", ...(opts.body ? {"Content-Type":"application/json"} : {})}}); }
+  catch(e){ const err = new Error("인터넷 연결을 확인해 주세요."); err.status = 0; throw err; }
+  if(!r.ok){ const err = new Error(await r.text().catch(()=>"")); err.status = r.status; throw err; }
+  return r.status === 204 ? null : r.json();
+}
+function explain(e){
+  const s = e && e.status;
+  if(s === 0) return "인터넷 연결을 확인해 주세요.";
+  if(s === 401) return "토큰이 맞지 않거나 만료됐어요. 연결 설정에서 새 토큰을 넣어 주세요.";
+  if(s === 403) return "토큰에 쓰기 권한이 없어요. 토큰의 Contents 권한이 Read and write인지 확인해 주세요.";
+  if(s === 404) return "저장소를 찾지 못했어요. GitHub 아이디와 저장소 이름, 토큰이 그 저장소를 선택했는지 확인해 주세요.";
+  if(s === 409 || s === 422) return "GitHub가 잠시 처리하지 못했어요. 다시 눌러 주세요.";
+  return "문제가 생겼어요" + (s ? ` (오류 ${s})` : "") + ". 잠시 뒤 다시 시도해 주세요.";
+}
+const dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,"")), c => c.charCodeAt(0)));
+function b64text(str){ const bytes = new TextEncoder().encode(str); let bin = ""; for(let i=0;i<bytes.length;i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000)); return btoa(bin); }
+const b64file = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(new Error("파일을 읽지 못했어요: " + f.name)); r.readAsDataURL(f); });
+async function readJSON(path){
+  try{ const d = await gh(`${repoP()}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(cfg.branch)}`); return JSON.parse(dec(d.content)); }
+  catch(e){ if(e.status === 404) return null; throw e; }
+}
+// 여러 파일을 한 번에 올리고 지워서 커밋 하나로 게시합니다 (사이트도 한 번만 다시 만들어져요)
+async function commit(message, puts, dels, progress){
+  const ref = await gh(`${repoP()}/git/ref/heads/${encodeURIComponent(cfg.branch)}`), base = ref.object.sha;
+  const head = await gh(`${repoP()}/git/commits/${base}`);
+  const tree = []; let i = 0;
+  for(const f of puts){
+    progress(i, puts.length, f.label || f.path);
+    const content = f.b64 !== undefined ? f.b64 : await b64file(f.file);
+    const b = await gh(`${repoP()}/git/blobs`, {method:"POST", body:JSON.stringify({content, encoding:"base64"})});
+    tree.push({path:f.path, mode:"100644", type:"blob", sha:b.sha}); i++;
+  }
+  progress(i, puts.length, "마무리하는 중");
+  const putPaths = new Set(puts.map(f => f.path));
+  const delTree = [...new Set(dels)].filter(p => p && !putPaths.has(p)).map(p => ({path:p, mode:"100644", type:"blob", sha:null}));
+  let t;
+  try{ t = await gh(`${repoP()}/git/trees`, {method:"POST", body:JSON.stringify({base_tree:head.tree.sha, tree:[...tree, ...delTree]})}); }
+  catch(e){ if(delTree.length && e.status === 422) t = await gh(`${repoP()}/git/trees`, {method:"POST", body:JSON.stringify({base_tree:head.tree.sha, tree})}); else throw e; }
+  const c = await gh(`${repoP()}/git/commits`, {method:"POST", body:JSON.stringify({message, tree:t.sha, parents:[base]})});
+  await gh(`${repoP()}/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {method:"PATCH", body:JSON.stringify({sha:c.sha})});
+}
+
+/* ---------- 화면 공통 ---------- */
+const siteBase = () => { let s = (cfg.site || "").trim(); if(!s && /^https?:/.test(location.protocol)) s = location.origin + location.pathname.replace(/[^/]*$/, ""); if(s && !s.endsWith("/")) s += "/"; return s; };
+const exURL = id => siteBase() + "?ex=" + encodeURIComponent(id);
+const fileURL = p => p ? siteBase() + encodeURI(p) : "";
+function view(name){ for(const v of ["vSetup","vList","vEdit"]) $(v).hidden = v !== name; $("editBar").hidden = name !== "vEdit"; window.scrollTo(0,0); }
+function busy(on, title){ $("busy").hidden = !on; if(on){ $("busyT").textContent = title || "게시하는 중…"; $("busyBar").style.width = "0"; $("busyM").textContent = ""; } }
+const progress = (i, n, label) => { $("busyBar").style.width = (n ? Math.round(i/n*100) : 100) + "%"; $("busyM").textContent = n ? `파일 올리는 중 ${Math.min(i+1,n)}/${n} · ${label}` : label; };
+function setConn(on, text){ $("conn").classList.toggle("on", on); $("connText").textContent = text; }
+function today(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function newExId(){ const d = today().replace(/-/g,""); return "ex" + d + "-" + Math.random().toString(36).slice(2,6); }
+function safeName(id, name){ const m = name.match(/\.[A-Za-z0-9]{1,6}$/), ext = m ? m[0].toLowerCase() : ""; const base = name.slice(0, name.length-ext.length).normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40); return `${id}-${base || "file"}${ext}`; }
+
+/* ---------- 연결 ---------- */
+function fillSetup(){ $("cOwner").value = cfg.owner; $("cRepo").value = cfg.repo; $("cBranch").value = cfg.branch; $("cSite").value = cfg.site; $("cToken").value = cfg.token ? "••••••••(저장됨)" : ""; }
+$("toSetup").onclick = () => { fillSetup(); view("vSetup"); };
+$("cToken").addEventListener("focus", e => { if(e.target.value.startsWith("••")) e.target.value = ""; });
+$("cSave").onclick = async () => {
+  const tk = $("cToken").value.trim();
+  cfg.owner = $("cOwner").value.trim(); cfg.repo = $("cRepo").value.trim(); cfg.branch = $("cBranch").value.trim(); cfg.site = $("cSite").value.trim();
+  if(tk && !tk.startsWith("••")) cfg.token = tk;
+  if(!cfg.owner || !cfg.repo || !cfg.token){ $("cMsg").innerHTML = `<span class="warn">GitHub 아이디, 저장소 이름, 토큰을 모두 넣어 주세요.</span>`; return; }
+  $("cMsg").textContent = "확인하는 중…";
+  if(await connect()){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
+};
+$("cForget").onclick = () => { cfg.token = ""; try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} fillSetup(); setConn(false, "연결 안 됨"); $("cMsg").innerHTML = `<span class="okt">토큰을 지웠어요.</span>`; };
+async function connect(){
+  try{
+    const repo = await gh(repoP());
+    if(repo.permissions && repo.permissions.push === false){ $("cMsg").innerHTML = `<span class="warn">이 토큰으로는 저장소에 올릴 수 없어요. Contents 권한을 Read and write로 해 주세요.</span>`; return false; }
+    if(!cfg.branch) cfg.branch = repo.default_branch || "main";
+    index = await readJSON("exhibitions/index.json") || {site:{title:"우리반 디지털 전시관", guestbookUrl:""}, exhibitions:[]};
+    index.site = Object.assign({title:"우리반 디지털 전시관", guestbookUrl:""}, index.site || {}); index.exhibitions = index.exhibitions || [];
+    setConn(true, `${cfg.owner}/${cfg.repo}`); $("cMsg").innerHTML = `<span class="okt">연결됐어요!</span>`;
+    showList(); return true;
+  }catch(e){ setConn(false, "연결 안 됨"); $("cMsg").innerHTML = `<span class="warn">${esc(explain(e))}</span>`; if(!$("vSetup").hidden) return false; fillSetup(); view("vSetup"); return false; }
+}
+
+/* ---------- 전시회 목록 ---------- */
+async function loadCounts(){ gbCounts = {}; const u = index.site.guestbookUrl; if(!u) return;
+  try{ const r = await fetch(u + (u.includes("?") ? "&" : "?") + "count=1"); const j = await r.json(); if(j && typeof j === "object" && !Array.isArray(j)) gbCounts = j; }catch(e){} }
+function showList(){
+  view("vList"); $("sTitle").value = index.site.title || ""; $("sGb").value = index.site.guestbookUrl || "";
+  const sb = siteBase(); $("siteLink").hidden = !sb; if(sb) $("siteLink").href = sb;
+  renderList(); loadCounts().then(renderList);
+}
+function renderList(){
+  const list = [...index.exhibitions].sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  $("exGrid").innerHTML = `<button class="newex" id="newEx">+ 새 전시회 만들기</button>` + list.map(x => `<div class="ex">
+    <div class="cv" style="${x.cover ? `background-image:url('${esc(fileURL(x.cover))}')` : ""}"><span class="badge ${x.status==="public"?"pub":""}">${x.status==="public"?"공개":"비공개"}</span></div>
+    <div class="mt"><h3>${esc(x.title)}</h3><div class="small">${esc([x.className, x.date].filter(Boolean).join(" · "))}</div>
+      <div class="small">음악 ${x.music||0} · 게임 ${x.game||0}${index.site.guestbookUrl ? ` · 방명록 ${gbCounts[x.id]||0}` : ""}</div>
+      <div class="acts"><button data-edit="${esc(x.id)}">편집</button><button class="ghost" data-qr="${esc(x.id)}">링크 · QR</button><a class="btn ghost" href="${esc(exURL(x.id))}" target="_blank" rel="noopener">열기 ↗</a></div></div></div>`).join("");
+}
+$("exGrid").addEventListener("click", async e => {
+  if(e.target.closest("#newEx")){ openEditor(null); return; }
+  const ed = e.target.closest("[data-edit]"); if(ed){ busy(true, "불러오는 중…"); try{ const ex = await readJSON(`exhibitions/${ed.dataset.edit}/exhibition.json`); busy(false); if(!ex){ alertBox("전시회 파일을 찾지 못했어요."); return; } openEditor(ex); }catch(err){ busy(false); alertBox(explain(err)); } return; }
+  const q = e.target.closest("[data-qr]"); if(q){ const x = index.exhibitions.find(v => v.id === q.dataset.qr); showQR(x.id, x.title, x.status); }
+});
+$("sSave").onclick = async () => {
+  busy(true, "사이트 설정 게시하는 중…");
+  try{ const fresh = await readJSON("exhibitions/index.json") || index; fresh.site = Object.assign({}, fresh.site, {title:$("sTitle").value.trim() || "우리반 디지털 전시관", guestbookUrl:$("sGb").value.trim()}); fresh.exhibitions = fresh.exhibitions || [];
+    await commit("사이트 설정 변경", [{path:"exhibitions/index.json", b64:b64text(JSON.stringify(fresh, null, 2)), label:"목록"}], [], progress);
+    index = fresh; busy(false); showList(); toastBox("저장했어요. 1~2분 뒤 사이트에 반영돼요.");
+  }catch(err){ busy(false); alertBox(explain(err)); }
+};
+function alertBox(m){ $("busy").hidden = false; $("busyT").textContent = "알림"; $("busyBar").parentElement.hidden = true; $("busyM").innerHTML = `${esc(m)}<div style="margin-top:12px"><button id="okBox">확인</button></div>`; $("okBox").onclick = () => { $("busy").hidden = true; $("busyBar").parentElement.hidden = false; }; }
+function toastBox(m){ alertBox(m); $("busyT").textContent = "완료"; }
+
+/* ---------- 전시회 편집 ---------- */
+function openEditor(ex){
+  pending = {}; dirty = false;
+  saved = ex ? JSON.parse(JSON.stringify(ex)) : null;
+  cur = ex ? JSON.parse(JSON.stringify(ex)) : {id:newExId(), title:"", className:"", date:today(), subtitle:"", status:"hidden", seq:0, works:[]};
+  cur.works = (cur.works || []).map(w => ({files:[], image:"", makers:"", desc:"", color:"#4f7cff", ...w}));
+  if(!cur.seq) cur.seq = cur.works.reduce((m,w) => Math.max(m, +(String(w.id).replace(/\D/g,"")) || 0), 0);
+  $("eHead").textContent = ex ? "전시회 편집" : "새 전시회 만들기";
+  $("eId").textContent = "전시회 번호 " + cur.id;
+  $("eTitle").value = cur.title; $("eClass").value = cur.className || ""; $("eDate").value = cur.date || ""; $("eSub").value = cur.subtitle || "";
+  document.querySelectorAll("input[name=eStatus]").forEach(r => r.checked = r.value === (cur.status || "hidden"));
+  $("delEx").hidden = !ex;
+  view("vEdit"); renderWorks(); loadGb();
+}
+async function loadGb(){ const u = index.site.guestbookUrl; $("gbBox").hidden = !u || !saved; if(!u || !saved) return; $("gbList").innerHTML = `<p class="empty">불러오는 중…</p>`;
+  try{ const r = await fetch(u + (u.includes("?") ? "&" : "?") + "ex=" + encodeURIComponent(cur.id)); const list = await r.json();
+    $("gbList").innerHTML = Array.isArray(list) && list.length ? list.slice(0,30).map(g => `<div><b>${esc(g.name)}</b> <span class="small">· ${esc((cur.works.find(w=>w.id===g.work)||{}).title || "전시회 전체")}</span><br>${esc(g.msg)}</div>`).join("") : `<p class="empty">아직 방명록 글이 없어요.</p>`;
+  }catch(e){ $("gbList").innerHTML = `<p class="empty">방명록을 불러오지 못했어요.</p>`; } }
+const mainKey = w => w.type === "music" ? "audio" : "game";
+function hasMain(w){ const p = pending[w.id] || {}; return !!(w[mainKey(w)] || p.main || p.folder); }
+function cardHTML(w){
+  const isM = w.type === "music", p = pending[w.id] || {};
+  const img = p.imageURL || (w.image ? fileURL(w.image) : "");
+  const curMain = p.folder ? `새 게임 폴더: <b>${esc(p.folderName)}</b> (파일 ${p.folder.length}개)` : p.main ? `새 파일: <b>${esc(p.main.name)}</b>` : w[mainKey(w)] ? `올라간 파일: ${esc(w[mainKey(w)].split("/").slice(-2).join("/"))}` : `<span class="warn">아직 없어요</span>`;
+  const curImg = p.image ? `새 사진: <b>${esc(p.image.name)}</b>` : w.image ? `올라간 사진: ${esc(w.image.split("/").pop())}` : "없음 (작품 색으로 그림을 그려요)";
+  const probs = []; if(!w.title.trim()) probs.push("제목을 적어 주세요."); if(!hasMain(w)) probs.push(isM ? "mp3 파일을 골라 주세요." : "게임 파일이나 폴더를 골라 주세요.");
+  return `<div class="card ${probs.length?"bad":""}" data-id="${esc(w.id)}">
+    <div><div class="thumb" style="${img ? `background-image:url('${esc(img)}')` : `background-color:${esc(w.color)}`}">${img ? "" : "사진 없음"}</div>
+      <div class="row" style="margin-top:8px"><input type="color" data-f="color" value="${esc(w.color)}" aria-label="대표 색"><span class="small">대표 색</span></div></div>
+    <div class="fields">
+      <div class="row"><b>${isM ? "음악" : "게임"} 작품</b><span class="small">번호 ${esc(w.id)}</span>
+        <div class="tools"><button class="ghost" data-act="up" aria-label="위로">↑</button><button class="ghost" data-act="down" aria-label="아래로">↓</button><button class="ghost" data-act="del">삭제</button></div></div>
+      <div class="grid2"><label>제목 *<input type="text" data-f="title" value="${esc(w.title)}" maxlength="40"></label>
+        <label>만든 사람<input type="text" data-f="makers" value="${esc(w.makers)}" placeholder="예: 하늘, 도윤" maxlength="60"></label></div>
+      <label>${isM ? "작품 설명" : "작품 설명과 조작법"}<textarea data-f="desc" maxlength="400">${esc(w.desc)}</textarea></label>
+      <div class="files">
+        <div class="file"><b class="small" style="color:var(--ink)">${isM ? "음악 파일 (mp3) *" : "게임 *"}</b>
+          ${isM ? `<input type="file" data-pick="main" accept="audio/mpeg,.mp3,audio/*">`
+                : `<label class="small" style="font-weight:400">html 파일 하나<input type="file" data-pick="main" accept=".html,.htm,text/html"></label>
+                   <label class="small" style="font-weight:400">또는 게임 폴더<input type="file" data-pick="folder" webkitdirectory multiple></label>`}
+          <div class="cur">${curMain}</div></div>
+        <div class="file"><b class="small" style="color:var(--ink)">${isM ? "앨범 표지 사진" : "게임 화면 사진"}</b><input type="file" data-pick="image" accept="image/*"><div class="cur">${curImg}</div></div>
+      </div>
+      <div class="probs">${probs.map(t => `<div class="warn">${t}</div>`).join("")}</div>
+    </div></div>`;
+}
+function renderWorks(){
+  for(const [type, el] of [["music",$("musicList")],["game",$("gameList")]]){
+    const list = cur.works.filter(w => w.type === type);
+    el.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">아직 없어요. "+ 추가" 버튼을 눌러 주세요.</p>`;
+  }
+  updateStatus();
+}
+function updateStatus(){
+  const m = cur.works.filter(w => w.type==="music").length, g = cur.works.filter(w => w.type==="game").length;
+  const bad = cur.works.filter(w => !w.title.trim() || !hasMain(w)).length + (cur.title.trim() ? 0 : 1);
+  const nfiles = Object.values(pending).reduce((n,p) => n + (p.main?1:0) + (p.image?1:0) + (p.folder ? p.folder.length : 0), 0);
+  $("status").innerHTML = `음악 ${m} · 게임 ${g}${nfiles ? ` · 올릴 파일 ${nfiles}개` : ""}${dirty ? " · <b>저장 안 됨</b>" : ""}` + (bad ? ` · <span class="warn">빈칸 ${bad}곳</span>` : "");
+  $("pubBtn").disabled = !!bad;
+}
+function addWork(type){ cur.seq = (cur.seq||0) + 1; const n = cur.works.filter(w => w.type === type).length;
+  cur.works.push({id:(type==="music"?"m":"g") + cur.seq, type, title:"", makers:"", desc:"", image:"", files:[], color:PALETTE[(n + (type==="game"?3:0)) % PALETTE.length]});
+  dirty = true; renderWorks(); }
+$("addMusic").onclick = () => addWork("music");
+$("addGame").onclick = () => addWork("game");
+for(const [id,k] of [["eTitle","title"],["eClass","className"],["eDate","date"],["eSub","subtitle"]]) $(id).addEventListener("input", e => { cur[k] = e.target.value; dirty = true; updateStatus(); });
+document.querySelectorAll("input[name=eStatus]").forEach(r => r.addEventListener("change", () => { cur.status = r.value; dirty = true; updateStatus(); }));
+$("vEdit").addEventListener("input", e => { const card = e.target.closest(".card"), f = e.target.dataset.f; if(!card || !f) return;
+  const w = cur.works.find(x => x.id === card.dataset.id); w[f] = e.target.value; dirty = true;
+  if(f === "color" && !(pending[w.id]||{}).imageURL && !w.image) card.querySelector(".thumb").style.backgroundColor = w.color;
+  const probs = []; if(!w.title.trim()) probs.push("제목을 적어 주세요."); if(!hasMain(w)) probs.push(w.type==="music" ? "mp3 파일을 골라 주세요." : "게임 파일이나 폴더를 골라 주세요.");
+  card.querySelector(".probs").innerHTML = probs.map(t => `<div class="warn">${t}</div>`).join(""); card.classList.toggle("bad", probs.length > 0); updateStatus(); });
+$("vEdit").addEventListener("change", e => { const card = e.target.closest(".card"), k = e.target.dataset.pick; if(!card || !k) return;
+  const files = [...(e.target.files || [])]; if(!files.length) return; const w = cur.works.find(x => x.id === card.dataset.id); const p = pending[w.id] = pending[w.id] || {};
+  if(k === "image"){ if(p.imageURL) URL.revokeObjectURL(p.imageURL); p.image = files[0]; p.imageURL = URL.createObjectURL(files[0]); }
+  else if(k === "main"){ p.main = files[0]; delete p.folder; if(!w.title.trim()) w.title = files[0].name.replace(/\.[^.]+$/,""); }
+  else if(k === "folder"){ const htmls = files.filter(f => /\.html?$/i.test(f.name)); if(!htmls.length){ alertBox("고른 폴더에 html 파일이 없어요."); return; }
+    p.folder = files; p.folderName = (files[0].webkitRelativePath || "").split("/")[0] || "게임"; delete p.main; if(!w.title.trim()) w.title = p.folderName; }
+  dirty = true; renderWorks(); });
+$("vEdit").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if(!b) return; const card = b.closest(".card"); const i = cur.works.findIndex(x => x.id === card.dataset.id); if(i < 0) return;
+  const act = b.dataset.act, w = cur.works[i];
+  if(act === "del"){ if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "정말 삭제?"; setTimeout(() => { if(b.isConnected){ delete b.dataset.sure; b.textContent = "삭제"; } }, 3000); return; }
+    cur.works.splice(i,1); delete pending[w.id]; }
+  else { const same = cur.works.map((x,j) => [x,j]).filter(([x]) => x.type === w.type).map(([,j]) => j), pos = same.indexOf(i), to = same[pos + (act === "up" ? -1 : 1)];
+    if(to === undefined) return; [cur.works[i], cur.works[to]] = [cur.works[to], cur.works[i]]; }
+  dirty = true; renderWorks(); });
+$("backBtn").onclick = () => { if(dirty && !$("backBtn").dataset.sure){ $("backBtn").dataset.sure = "1"; $("backBtn").textContent = "저장 안 한 내용이 있어요. 그래도 나가기"; setTimeout(() => { delete $("backBtn").dataset.sure; $("backBtn").textContent = "← 전시회 목록"; }, 4000); return; }
+  delete $("backBtn").dataset.sure; $("backBtn").textContent = "← 전시회 목록"; dirty = false; showList(); };
+addEventListener("beforeunload", e => { if(dirty && !$("vEdit").hidden){ e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- 저장하고 게시 ---------- */
+$("pubBtn").onclick = async () => {
+  if(!cur.title.trim()) return;
+  busy(true, "게시하는 중…");
+  try{
+    const base = `exhibitions/${cur.id}/`, puts = [], dels = [];
+    for(const w of cur.works){
+      const p = pending[w.id] || {}, folder = w.type === "music" ? "music/" : "games/";
+      const oldMain = (w.files || []).filter(f => f !== w.image);
+      let mainFiles = oldMain;
+      if(p.main){ const path = base + folder + safeName(w.id, p.main.name); puts.push({path, file:p.main, label:p.main.name}); dels.push(...oldMain); mainFiles = [path]; w[mainKey(w)] = path; }
+      else if(p.folder){ const root = base + "games/" + w.id + "/", paths = [];
+        for(const f of p.folder){ const rel = (f.webkitRelativePath || f.name).split("/").slice(1).join("/") || f.name; if(rel.split("/").some(s => s.startsWith("."))) continue; const path = root + rel; puts.push({path, file:f, label:rel}); paths.push(path); }
+        const tops = paths.filter(x => !x.slice(root.length).includes("/") && /\.html?$/i.test(x));
+        const entry = tops.find(x => /\/index\.html?$/i.test(x)) || tops[0] || paths.find(x => /\.html?$/i.test(x));
+        dels.push(...oldMain); mainFiles = paths; w.game = entry; }
+      if(p.image){ const path = base + folder + safeName(w.id, p.image.name).replace(/^([^-]+)-/, "$1-cover-"); puts.push({path, file:p.image, label:p.image.name}); if(w.image) dels.push(w.image); w.image = path; }
+      w.files = [...mainFiles, w.image].filter(Boolean);
+    }
+    if(saved) for(const sw of saved.works || []) if(!cur.works.some(w => w.id === sw.id)) dels.push(...(sw.files || []));
+    cur.updatedAt = Date.now(); cur.title = cur.title.trim();
+    const clean = {...cur, works: cur.works.map(w => { const o = {id:w.id, type:w.type, title:w.title.trim(), makers:(w.makers||"").trim(), desc:(w.desc||"").trim()}; if(w.audio) o.audio = w.audio; if(w.game) o.game = w.game; for(const k of ["youtube","link"]) if(w[k]) o[k] = w[k]; if(w.image) o.image = w.image; o.color = w.color; o.files = w.files; return o; })};
+    puts.push({path: base + "exhibition.json", b64: b64text(JSON.stringify(clean, null, 2)), label:"전시회 정보"});
+    const fresh = await readJSON("exhibitions/index.json") || index; fresh.exhibitions = (fresh.exhibitions || []).filter(x => x.id !== cur.id);
+    const cover = (clean.works.find(w => w.type === "music" && w.image) || clean.works.find(w => w.image) || {}).image || null;
+    fresh.exhibitions.push({id:cur.id, title:clean.title, className:clean.className || "", date:clean.date || "", status:clean.status, music:clean.works.filter(w=>w.type==="music").length, game:clean.works.filter(w=>w.type==="game").length, cover, updatedAt:clean.updatedAt});
+    fresh.site = fresh.site || index.site;
+    puts.push({path:"exhibitions/index.json", b64: b64text(JSON.stringify(fresh, null, 2)), label:"전시회 목록"});
+    await commit(`전시회 게시: ${clean.title}`, puts, dels, progress);
+    index = fresh; cur = JSON.parse(JSON.stringify(clean)); cur.works = cur.works.map(w => ({image:"", makers:"", desc:"", ...w})); saved = JSON.parse(JSON.stringify(clean)); pending = {}; dirty = false;
+    busy(false); $("delEx").hidden = false; $("eHead").textContent = "전시회 편집"; renderWorks(); loadGb();
+    showQR(cur.id, cur.title, cur.status, cur.updatedAt);
+  }catch(err){ busy(false); alertBox(explain(err)); }
+};
+
+/* ---------- 전시회 삭제 ---------- */
+$("delEx").onclick = async () => {
+  const b = $("delEx"); if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "정말 삭제할까요? 한 번 더 누르면 지워져요"; setTimeout(() => { delete b.dataset.sure; b.textContent = "이 전시회 삭제"; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = "이 전시회 삭제";
+  busy(true, "삭제하는 중…");
+  try{ const fresh = await readJSON("exhibitions/index.json") || index; fresh.exhibitions = (fresh.exhibitions || []).filter(x => x.id !== cur.id);
+    const dels = [`exhibitions/${cur.id}/exhibition.json`]; for(const w of (saved && saved.works) || []) dels.push(...(w.files || []));
+    await commit(`전시회 삭제: ${cur.title}`, [{path:"exhibitions/index.json", b64:b64text(JSON.stringify(fresh, null, 2)), label:"전시회 목록"}], dels, progress);
+    index = fresh; dirty = false; busy(false); showList(); toastBox("전시회를 삭제했어요. 1~2분 뒤 사이트에서도 사라져요.");
+  }catch(err){ busy(false); alertBox(explain(err)); }
+};
+
+/* ---------- 링크 · QR ---------- */
+let pollTimer = null;
+function showQR(id, title, status, waitFor){
+  const url = exURL(id); $("qrTitle").textContent = title || "전시회"; $("qrUrl").value = url; $("qrOpen").href = url;
+  try{ const qr = qrcode(0, "M"); qr.addData(url); qr.make(); $("qrBox").innerHTML = qr.createSvgTag({cellSize:8, margin:2, scalable:true}); }catch(e){ $("qrBox").textContent = "QR코드를 만들지 못했어요."; }
+  if(!siteBase()) $("qrNote").innerHTML = `<span class="warn">연결 설정에 전시관 사이트 주소를 넣어야 올바른 링크가 만들어져요.</span>`;
+  else if(status !== "public") $("qrNote").textContent = "지금은 비공개라서 학생이 열면 '준비 중'으로 보여요. 공개로 바꾸고 게시하면 보여요.";
+  else $("qrNote").textContent = waitFor ? "게시했어요! 사이트에 반영되는지 확인하는 중… (보통 1~2분)" : "학생들이 이 QR코드를 찍으면 전시회로 바로 들어가요.";
+  $("qrDlg").showModal();
+  clearInterval(pollTimer);
+  if(waitFor && siteBase()){ let n = 0; pollTimer = setInterval(async () => { n++;
+      try{ const r = await fetch(fileURL(`exhibitions/${id}/exhibition.json`) + "?t=" + Date.now(), {cache:"no-store"}); const j = await r.json();
+        if(j.updatedAt >= waitFor){ clearInterval(pollTimer); $("qrNote").innerHTML = `<span class="okt">사이트에 반영됐어요! ${status === "public" ? "이제 학생들이 볼 수 있어요." : "(비공개 상태예요)"}</span>`; } }catch(e){}
+      if(n > 30){ clearInterval(pollTimer); $("qrNote").textContent = "반영 확인이 늦어지고 있어요. 몇 분 뒤 링크를 직접 열어 확인해 주세요."; } }, 8000); }
+}
+$("qrBtn2").onclick = () => showQR(cur.id, cur.title || "새 전시회", cur.status);
+$("qrClose").onclick = () => { clearInterval(pollTimer); $("qrDlg").close(); };
+$("qrCopy").onclick = async () => { try{ await navigator.clipboard.writeText($("qrUrl").value); $("qrCopy").textContent = "복사했어요!"; }catch(e){ $("qrUrl").select(); $("qrCopy").textContent = "주소를 직접 복사해 주세요"; } setTimeout(() => $("qrCopy").textContent = "주소 복사", 2500); };
+$("qrFull").onclick = () => { try{ if(document.fullscreenElement) document.exitFullscreen(); else $("qrCard").requestFullscreen(); }catch(e){} };
+$("qrPrint").onclick = () => { try{ window.print(); }catch(e){} };
+
+/* ---------- 시작 ---------- */
+if(cfg.owner && cfg.repo && cfg.token){ setConn(false, "연결하는 중…"); connect(); }
+else { fillSetup(); view("vSetup"); }
+}
+</script>
+</body>
+</html>

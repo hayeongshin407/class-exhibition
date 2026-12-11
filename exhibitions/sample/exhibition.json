@@ -1,0 +1,69 @@
+{
+  "id": "sample",
+  "title": "예시 전시회: 소리와 놀이",
+  "className": "예시 반",
+  "date": "2026-11-26",
+  "subtitle": "친구들이 직접 만든 음악과 게임을 감상하고, 방명록에 응원의 한마디를 남겨 주세요.",
+  "footer": "",
+  "status": "public",
+  "sample": true,
+  "updatedAt": 1795670980812,
+  "works": [
+    {
+      "id": "m1",
+      "type": "music",
+      "title": "봄비 왈츠",
+      "makers": "김하늘, 이도윤",
+      "desc": "창밖에 떨어지는 빗방울 소리를 3박자 왈츠로 표현했어요.",
+      "audio": "exhibitions/sample/music/m1-spring-rain.mp3",
+      "image": "exhibitions/sample/music/m1-spring-rain.jpg",
+      "color": "#4f7cff",
+      "files": [
+        "exhibitions/sample/music/m1-spring-rain.mp3",
+        "exhibitions/sample/music/m1-spring-rain.jpg"
+      ]
+    },
+    {
+      "id": "m2",
+      "type": "music",
+      "title": "운동장의 오후",
+      "makers": "박서준, 최유나, 정민재",
+      "desc": "점심시간 운동장에서 뛰노는 모습을 떠올리며 만든 경쾌한 노래예요.",
+      "audio": "exhibitions/sample/music/m2-playground.mp3",
+      "image": "exhibitions/sample/music/m2-playground.jpg",
+      "color": "#22a06b",
+      "files": [
+        "exhibitions/sample/music/m2-playground.mp3",
+        "exhibitions/sample/music/m2-playground.jpg"
+      ]
+    },
+    {
+      "id": "g1",
+      "type": "game",
+      "title": "별똥별 잡기",
+      "makers": "오세윤, 강하린",
+      "desc": "떨어지는 별을 바구니로 받아요. 마우스·손가락·화살표로 움직이고, 별을 5개 놓치면 끝!",
+      "game": "exhibitions/sample/games/g1-star-catch.html",
+      "image": "exhibitions/sample/games/g1-star-catch.png",
+      "color": "#f08c00",
+      "files": [
+        "exhibitions/sample/games/g1-star-catch.html",
+        "exhibitions/sample/games/g1-star-catch.png"
+      ]
+    },
+    {
+      "id": "g2",
+      "type": "game",
+      "title": "두더지 탈출",
+      "makers": "윤도현, 서아린",
+      "desc": "30초 동안 튀어나오는 두더지를 최대한 많이 눌러 보세요.",
+      "game": "exhibitions/sample/games/g2-mole-escape.html",
+      "image": "exhibitions/sample/games/g2-mole-escape.png",
+      "color": "#e8553d",
+      "files": [
+        "exhibitions/sample/games/g2-mole-escape.html",
+        "exhibitions/sample/games/g2-mole-escape.png"
+      ]
+    }
+  ]
+}

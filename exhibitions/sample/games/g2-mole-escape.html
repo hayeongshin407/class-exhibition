@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>두더지 탈출</title></head>
+<body style="margin:0;background:#3d7a3a;font-family:sans-serif;color:#fff;display:grid;place-items:center;height:100vh;text-align:center"><div><div id=s style="font-size:20px;margin-bottom:12px">눌러서 시작!</div><div id=g style="display:grid;grid-template-columns:repeat(3,min(24vw,110px));gap:12px"></div></div><script>
+const g=document.getElementById('g'),s=document.getElementById('s');let sc=0,tl=0,on=false,cur=-1,tm;const b=[];
+for(let i=0;i<9;i++){const e=document.createElement('button');e.style.cssText='aspect-ratio:1;border:0;border-radius:50%;background:#5a3b22;font-size:min(10vw,48px);cursor:pointer';
+e.onclick=()=>{if(!on){start();return}if(i===cur){sc++;b[i].textContent='★';cur=-1;s.textContent='점수 '+sc+' · 남은 시간 '+tl}};b.push(e);g.appendChild(e)}
+function pop(){b.forEach(e=>e.textContent='');cur=Math.floor(Math.random()*9);b[cur].textContent='🐹'}
+function start(){sc=0;tl=30;on=true;pop();tm=setInterval(()=>{tl--;s.textContent='점수 '+sc+' · 남은 시간 '+tl;if(tl<=0){clearInterval(tm);on=false;b.forEach(e=>e.textContent='');s.textContent='끝! 점수 '+sc+' · 아무 구멍이나 눌러 다시 시작'}},1000);(function loop(){if(!on)return;pop();setTimeout(loop,Math.max(450,900-sc*15))})()}
+</script></body></html>
